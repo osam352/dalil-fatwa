@@ -1,0 +1,17 @@
+{
+  "name": "دليل الفتوى الموثّق",
+  "short_name": "دليل الفتوى",
+  "description": "بحث في فتاوى دار الإفتاء المصرية المنشورة، بنصها ورقمها ورابطها الرسمي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#0d4f3c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
