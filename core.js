@@ -195,6 +195,26 @@
   };
   App.searchTexts = function (q, limit) { return S.search(App.texts, q, { limit: limit || 40 }); };
 
+  App.season = function () {
+    var m = 0;
+    try {
+      var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' });
+      m = parseInt(f.format(new Date()).replace(/[^0-9]/g, ''), 10) || 0;
+    } catch (e) { m = 0; }
+    if (m === 9) return { key: 'ramadan', name: 'رمضان', desc: 'أحكام الصيام والاعتكاف وليلة القدر', kw: ['رمضان', 'الصيام', 'الاعتكاف', 'القدر', 'التراويح', 'السحور', 'الإفطار'] };
+    if (m === 10) return { key: 'eid', name: 'العيد وزكاة الفطر', desc: 'زكاة الفطر وصلاة العيد وأحكامه', kw: ['زكاة الفطر', 'العيد', 'التكبير', 'الفطر'] };
+    if (m === 12) return { key: 'hajj', name: 'الحج والأضحية', desc: 'أحكام الحج والعمرة والأضحية والذبائح', kw: ['الحج', 'العمرة', 'عرفة', 'الأضحية', 'الذبائح', 'التكبير'] };
+    return { key: 'daily', name: 'المعاملات اليومية', desc: 'البيع والربا والأسرة والأخلاق', kw: ['البيع', 'الربا', 'المعاملات', 'الأسرة', 'النكاح', 'الأخلاق', 'الآداب'] };
+  };
+  App.seasonFatwas = function (n) {
+    var s2 = App.season(), out = [];
+    App.docs.forEach(function (d) {
+      var t = (d.title || '') + ' ' + (d.cat || '');
+      for (var i = 0; i < s2.kw.length; i++) { if (t.indexOf(s2.kw[i]) !== -1) { out.push(d); return; } }
+    });
+    return out.slice(0, n || 6);
+  };
+
   App.related = function (doc, n) {
     return App.docs.filter(function (d) { return d.cat === doc.cat && d.num !== doc.num; }).slice(0, n || 4);
   };

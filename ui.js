@@ -64,6 +64,10 @@
       '<p class="lead">ابحث في ' + DF.docs.length + ' فتوى منشورة على موقع دار الإفتاء المصرية، واقرأ نص الفتوى كما هو مع رقمها وتاريخها ورابطها الرسمي.</p>' +
       '<form class="searchbar" id="homeSearch"><input id="q" type="search" placeholder="اكتب سؤالك… مثال: حكم صلاة الجماعة" autocomplete="off"><button type="submit">بحث</button></form>' +
       '<a class="assist-btn" href="#/assistant">🤖 اسأل المساعد الذكي</a></section>' +
+      '<section><div class="sec-h"><span>موسم ' + esc(DF.season().name) + '</span><a href="#/season">الكل</a></div>' +
+      '<p class="small" style="margin:-4px 0 8px">' + esc(DF.season().desc) + '</p>' +
+      '<div class="grid2">' + DF.seasonFatwas(4).map(miniCard).join('') + '</div></section>' +
+      '<section><a class="assist-btn calc-btn" href="#/calc">🧮 الحاسبات الشرعية: زكاة · فدية · مواريث</a></section>' +
       '<section><div class="sec-h"><span>أحدث الفتاوى</span><a href="#/cat/الكل">الكل</a></div><div class="grid2">' + latest.map(miniCard).join('') + '</div></section>' +
       (most.length ? '<section><div class="sec-h"><span>أكثر الفتاوى قراءة عندك</span></div><div class="grid2">' + most.map(miniCard).join('') + '</div></section>' : '') +
       '<section><div class="sec-h"><span>التصنيفات</span></div><div class="cats">' +
@@ -103,6 +107,13 @@
       }
     }
     return html;
+  }
+
+  function seasonPage() {
+    var s2 = DF.season(), list = DF.seasonFatwas(60);
+    return '<a class="back" href="#/">‹ الرئيسية</a><h1 class="h2">موسم ' + esc(s2.name) + '</h1>' +
+      '<p class="count">' + esc(s2.desc) + ' · ' + list.length + ' فتوى</p>' +
+      (list.length ? '<div class="grid2">' + list.map(miniCard).join('') + '</div>' : '<div class="empty"><div class="big">📅</div><h3>مفيش فتاوى في الموسم ده لسه</h3></div>');
   }
 
   function categoryPage(name) {
@@ -190,6 +201,111 @@
       }).join('') : '<p class="small">مفيش مسودات.</p>');
   }
 
+  /* ---------- الحاسبات ---------- */
+  function money(n) { return (Math.round(n * 100) / 100).toLocaleString('ar-EG'); }
+  function calcPage() {
+    return '<a class="back" href="#/">‹ الرئيسية</a><h1 class="h2">الحاسبات الشرعية</h1>' +
+      '<div class="note"><b>الحاسبات دي عمليات حسابية على الأرقام اللي بتدخلها، مش فتوى.</b> النتائج استرشادية، والحكم الشرعي في حالتك محتاج عالم — دار الإفتاء <b>107</b>.</div>' +
+      '<div class="tabs"><button class="tab on" data-tab="zakat">الزكاة</button><button class="tab" data-tab="fidyah">فدية وكفارة</button><button class="tab" data-tab="mirath">المواريث</button></div>' +
+      '<section id="tab-zakat" class="tabpane">' +
+      '<div class="set-h">زكاة المال والذهب</div>' +
+      '<label class="field"><span>فلوس سائلة (جنيه)</span><input id="zCash" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<label class="field"><span>ذهب (جرام)</span><input id="zGoldG" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<label class="field"><span>فضة (جرام)</span><input id="zSilverG" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<label class="field"><span>بضاعة للتجارة (قيمتها بالجنيه)</span><input id="zGoods" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<label class="field"><span>سعر جرام الذهب النهارده (جنيه) — انت اللي بتكتبه</span><input id="zGoldPrice" type="number" inputmode="decimal" placeholder="مثال: 4500"></label>' +
+      '<label class="field"><span>سعر جرام الفضة (اختياري)</span><input id="zSilverPrice" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<button class="btn" id="doZakat">احسب الزكاة</button><div id="zOut" class="out"></div>' +
+      '<div class="set-h">زكاة الزروع</div>' +
+      '<label class="field"><span>الكمية (كيلو)</span><input id="cKg" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<label class="switch"><input type="checkbox" id="cCost"> السقاية بكلفة ومشقة (ري بالآلة)</label>' +
+      '<button class="btn sec" id="doCrops">احسب زكاة الزرع</button><div id="cOut" class="out"></div>' +
+      '<p class="small">النصاب: ٨٥ جرام ذهب أو ٥٩٥ جرام فضة للمال، و٦٥٣ كجم للزروع (خمسة أوسق). المعدل ٢٫٥٪ للمال، و٥٪ أو ١٠٪ للزروع.</p>' +
+      '</section>' +
+      '<section id="tab-fidyah" class="tabpane" hidden>' +
+      '<div class="set-h">فدية الصيام</div>' +
+      '<label class="field"><span>عدد الأيام</span><input id="fDays" type="number" inputmode="numeric" placeholder="0"></label>' +
+      '<label class="field"><span>قيمة إطعام مسكين واحد في اليوم (جنيه)</span><input id="fMeal" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<button class="btn" id="doFidyah">احسب الفدية</button><div id="fOut" class="out"></div>' +
+      '<div class="set-h">كفارة اليمين</div>' +
+      '<p class="small">إطعام عشرة مساكين أو كسوتهم أو تحرير رقبة، ومن لم يجد فصيام ثلاثة أيام.</p>' +
+      '<label class="field"><span>قيمة إطعام مسكين واحد (جنيه)</span><input id="kMeal" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<button class="btn sec" id="doKaffarah">احسب كفارة إطعام عشرة</button><div id="kOut" class="out"></div>' +
+      '</section>' +
+      '<section id="tab-mirath" class="tabpane" hidden>' +
+      '<div class="note" style="margin-top:0"><b>استرشادي فقط.</b> بيدعم الحالات الواضحة: زوج/زوجة، أب، أم، أبناء، بنات، إخوة أشقاء. أي حالة فيها وصية أو عول أو جد/جدة أو أولاد ابن أو حجب → بيقولك «محتاجة مختص» ومش بيحسب.</div>' +
+      '<label class="field"><span>قيمة التركة (جنيه)</span><input id="mEstate" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '<div class="grid2">' +
+      '<label class="switch"><input type="checkbox" id="mHusband"> زوج</label>' +
+      '<label class="field"><span>عدد الزوجات</span><input id="mWives" type="number" min="0" max="4" value="0"></label>' +
+      '<label class="switch"><input type="checkbox" id="mFather"> أب</label>' +
+      '<label class="switch"><input type="checkbox" id="mMother"> أم</label>' +
+      '<label class="field"><span>عدد الأبناء</span><input id="mSons" type="number" min="0" value="0"></label>' +
+      '<label class="field"><span>عدد البنات</span><input id="mDaughters" type="number" min="0" value="0"></label>' +
+      '<label class="field"><span>عدد الإخوة الأشقاء</span><input id="mBrothers" type="number" min="0" value="0"></label>' +
+      '<label class="field"><span>عدد الأخوات الشقيقات</span><input id="mSisters" type="number" min="0" value="0"></label>' +
+      '</div>' +
+      '<button class="btn" id="doMirath">احسب الأنصبة</button><div id="mOut" class="out"></div>' +
+      '</section>';
+  }
+
+  function calcBind() {
+    var C = global.DFCalc;
+    function el(id) { return document.getElementById(id); }
+    var z = el('doZakat');
+    if (z) z.addEventListener('click', function () {
+      var r = C.zakatMoney({ cash: el('zCash').value, goldG: el('zGoldG').value, silverG: el('zSilverG').value, goods: el('zGoods').value, goldPrice: el('zGoldPrice').value, silverPrice: el('zSilverPrice').value });
+      var out = el('zOut');
+      if (!r.nisab) { out.innerHTML = '<div class="res bad">اكتب سعر جرام الذهب الأول عشان نقدر نحسب النصاب.</div>'; return; }
+      out.innerHTML = '<div class="res">' +
+        '<div class="row-res"><span>إجمالي المال الزكوي</span><b>' + money(r.total) + ' جنيه</b></div>' +
+        '<div class="row-res"><span>النصاب (' + (r.basis || 'الذهب') + ')</span><b>' + money(r.nisab) + ' جنيه</b></div>' +
+        '<div class="row-res"><span>الزكاة الواجبة (٢٫٥٪)</span><b>' + (r.reaches ? money(r.due) + ' جنيه' : 'لا تجب — المال أقل من النصاب') + '</b></div>' +
+        '<div class="small">الحساب على أساس إن المال حال عليه الحول. راجع الفتوى للحالات الخاصة (ديون، مال محجوز، ذهب للاستعمال).</div></div>';
+    });
+    var cr = el('doCrops');
+    if (cr) cr.addEventListener('click', function () {
+      var r = C.zakatCrops({ kg: el('cKg').value, cost: el('cCost').checked ? 1 : 0 });
+      el('cOut').innerHTML = '<div class="res"><div class="row-res"><span>الكمية</span><b>' + money(r.kg) + ' كجم</b></div>' +
+        '<div class="row-res"><span>المعدل</span><b>' + (r.rate * 100) + '٪</b></div>' +
+        '<div class="row-res"><span>الواجب</span><b>' + (r.reaches ? money(r.due) + ' كجم' : 'أقل من النصاب (٦٥٣ كجم)') + '</b></div></div>';
+    });
+    var fd = el('doFidyah');
+    if (fd) fd.addEventListener('click', function () {
+      var r = C.fidyah({ days: el('fDays').value, meal: el('fMeal').value });
+      el('fOut').innerHTML = '<div class="res"><div class="row-res"><span>عدد الأيام</span><b>' + r.days + '</b></div>' +
+        '<div class="row-res"><span>إجمالي الفدية</span><b>' + money(r.due) + ' جنيه</b></div></div>';
+    });
+    var kf = el('doKaffarah');
+    if (kf) kf.addEventListener('click', function () {
+      var r = C.kaffarah({ meal: el('kMeal').value });
+      el('kOut').innerHTML = '<div class="res"><div class="row-res"><span>إطعام ١٠ مساكين</span><b>' + money(r.due) + ' جنيه</b></div><div class="small">أو كسوتهم، أو صيام ثلاثة أيام لمن لا يقدر.</div></div>';
+    });
+    var mr = el('doMirath');
+    if (mr) mr.addEventListener('click', function () {
+      var estate = +el('mEstate').value || 0;
+      var r = C.inheritance({ husband: el('mHusband').checked, wives: el('mWives').value, father: el('mFather').checked, mother: el('mMother').checked, sons: el('mSons').value, daughters: el('mDaughters').value, brothers: el('mBrothers').value, sisters: el('mSisters').value });
+      var out = el('mOut');
+      if (!r.ok) { out.innerHTML = '<div class="res bad"><b>الحالة دي تحتاج مختص.</b><div class="small">' + esc(r.reason) + '</div></div>'; return; }
+      var rows = r.shares.map(function (x) {
+        var frac = x.frac.n + '/' + x.frac.d, pct = (C.num(x.frac) * 100).toFixed(2);
+        var amount = estate ? money(estate * C.num(x.frac)) + ' جنيه' : '';
+        return '<div class="row-res"><span>' + esc(x.label) + (x.count ? ' (' + x.count + ')' : '') + '</span><b>' + frac + ' · ' + pct + '٪' + (amount ? '<br>' + amount : '') + '</b></div>';
+      }).join('');
+      out.innerHTML = '<div class="res">' + rows + '<div class="small">ده استرشاد مبدئي بقواعد الفرائض للحالات الواضحة، والمواريث تحتاج مختص — راجع دار الإفتاء.</div></div>';
+    });
+    view.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        view.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        ['zakat', 'fidyah', 'mirath'].forEach(function (t) {
+          var p = document.getElementById('tab-' + t);
+          if (p) p.hidden = (t !== b.getAttribute('data-tab'));
+        });
+      });
+    });
+  }
+
   function route() {
     var h = location.hash || '#/';
     var path = h.split('?')[0].replace(/^#/, '');
@@ -204,11 +320,13 @@
       case 'assistant': return assistantPage();
       case 'settings': return settingsPage();
       case 'admin': return adminPage();
+      case 'calc': return calcPage();
+      case 'season': return seasonPage();
       default: return home();
     }
   }
 
-  function render() { view.innerHTML = route(); bind(); }
+  function render() { view.innerHTML = route(); bind(); if (location.hash.indexOf('#/calc') === 0) calcBind(); }
 
   function bind() {
     var f = document.getElementById('homeSearch');
