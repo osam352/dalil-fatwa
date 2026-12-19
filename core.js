@@ -178,8 +178,19 @@
       });
       return c / toks.length;
     }
-    res.hits.forEach(function (h) { h.cov = cov(h.doc); });
-    res.weak = !res.hits.length || !res.hits.slice(0, 3).some(function (h) { return h.cov >= 0.5; });
+    function wordIn(text, t) {
+      if (!text) return false;
+      var re = new RegExp('(^|\\s)(ال)?' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|\\s)');
+      return re.test(text);
+    }
+    res.hits.forEach(function (h) {
+      var nt = h.doc.nt || '', ti = S.normalize(h.doc.title || '');
+      var c = 0, ct = 0;
+      toks.forEach(function (t) { if (wordIn(nt, t)) c++; if (wordIn(ti, t)) ct++; });
+      h.cov = toks.length ? c / toks.length : 1;
+      h.tcov = toks.length ? ct / toks.length : 1;
+    });
+    res.weak = !res.hits.length || !res.hits.slice(0, 3).some(function (h) { return h.tcov > 0 || h.cov >= 0.7; });
     return res;
   };
   App.searchTexts = function (q, limit) { return S.search(App.texts, q, { limit: limit || 40 }); };

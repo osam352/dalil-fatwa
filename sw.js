@@ -1,5 +1,5 @@
-var CACHE = 'df-v5';
-var ASSETS = ['./', 'index.html', 'styles.css?v=5', 'core.js?v=5', 'ui.js?v=5', 'search.js?v=5',
+var CACHE = 'df-v6';
+var ASSETS = ['./', 'index.html', 'styles.css?v=6', 'core.js?v=6', 'ui.js?v=6', 'search.js?v=6',
   'manifest.webmanifest', 'fonts/amiri-quran.woff2', 'fonts/tajawal-400.woff2', 'fonts/tajawal-700.woff2', 'icons/icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
