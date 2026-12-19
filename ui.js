@@ -86,7 +86,7 @@
     var res = DF.search(q, 60);
     var html = '<a class="back" href="#/">‹ الرئيسية</a>' +
       '<form class="searchbar small" id="homeSearch"><input id="q" type="search" value="' + esc(q) + '" autocomplete="off"><button type="submit">بحث</button></form>';
-    if (res.hits.length) {
+    if (res.hits.length && !res.weak) {
       html += '<p class="count">' + res.hits.length + ' نتيجة لـ «' + esc(q) + '»</p><div class="grid2">' +
         res.hits.slice(0, 24).map(function (h) { return miniCard(h.doc); }).join('') + '</div>';
     } else {
@@ -97,6 +97,10 @@
           tr.hits.slice(0, 4).map(function (h) { return textCard(h.doc); }).join('');
       }
       html += iftaCard();
+      if (res.hits && res.hits.length) {
+        html += '<details class="tafsir" style="margin-top:14px"><summary>شوف أقرب فتاوى (' + Math.min(3, res.hits.length) + ')</summary>' +
+          res.hits.slice(0, 3).map(function (h) { return miniCard(h.doc); }).join('') + '</details>';
+      }
     }
     return html;
   }
@@ -282,13 +286,14 @@
     chat.scrollTop = chat.scrollHeight;
 
     var res = DF.search(q, 60);
-    var top = res.hits.slice(0, 8).map(function (h) { return h.doc; });
+    var top = res.weak ? [] : res.hits.slice(0, 8).map(function (h) { return h.doc; });
     var html = '';
     if (!top.length) {
       var tr = DF.searchTexts(q, 30);
       html = '<p>مالقيتش فتوى في دار الإفتاء بالموضوع ده.</p>';
       if (tr.hits.length) html += '<p class="small">دي نصوص ليها صلة بالسؤال، والحكم فيها يحتاج فتوى من أهل العلم:</p>' + tr.hits.slice(0, 3).map(function (h) { return textCard(h.doc); }).join('');
       html += iftaCard();
+      if (res.hits && res.hits.length) html += '<details class="tafsir"><summary>شوف أقرب فتاوى (' + Math.min(3, res.hits.length) + ')</summary>' + res.hits.slice(0, 3).map(function (h) { return miniCard(h.doc); }).join('') + '</details>';
     } else {
       var key = DF.key(), summary = null;
       if (key && DF.smart()) {

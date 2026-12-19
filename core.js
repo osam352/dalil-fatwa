@@ -167,6 +167,7 @@
       var toks = (S.tokenize(q).tokens || []).map(function (t) { return t.length > 4 ? t.slice(0, t.length - 1) : t; });
       if (toks.length) res = S.search(App.docs, q, { limit: 60, extraTerms: toks });
     }
+    res.weak = !res.hits.length || res.hits[0].score < 22;
     return res;
   };
   App.searchTexts = function (q, limit) { return S.search(App.texts, q, { limit: limit || 40 }); };
