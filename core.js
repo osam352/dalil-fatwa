@@ -171,7 +171,11 @@
     function cov(doc) {
       if (!toks.length) return 1;
       var c = 0;
-      toks.forEach(function (t) { if (doc.nt && doc.nt.indexOf(t) !== -1) c++; });
+      toks.forEach(function (t) {
+        if (!doc.nt) return;
+        var re = new RegExp('(^|\\s)(ال)?' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|\\s)');
+        if (re.test(doc.nt)) c++;
+      });
       return c / toks.length;
     }
     res.hits.forEach(function (h) { h.cov = cov(h.doc); });
