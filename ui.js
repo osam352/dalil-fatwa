@@ -67,6 +67,7 @@
       '<section><div class="sec-h"><span>موسم ' + esc(DF.season().name) + '</span><a href="#/season">الكل</a></div>' +
       '<p class="small" style="margin:-4px 0 8px">' + esc(DF.season().desc) + '</p>' +
       '<div class="grid2">' + DF.seasonFatwas(4).map(miniCard).join('') + '</div></section>' +
+      '<section><a class="assist-btn atiya-btn" href="#/atiya">📖 مقتطفات من فتاوى الشيخ عطية صقر</a></section>' +
       '<section><div class="sec-h"><span>أحدث الفتاوى</span><a href="#/cat/الكل">الكل</a></div><div class="grid2">' + latest.map(miniCard).join('') + '</div></section>' +
       (most.length ? '<section><div class="sec-h"><span>أكثر الفتاوى قراءة عندك</span></div><div class="grid2">' + most.map(miniCard).join('') + '</div></section>' : '') +
       '<section><div class="sec-h"><span>التصنيفات</span></div><div class="cats">' +
@@ -113,6 +114,34 @@
     return '<a class="back" href="#/">‹ الرئيسية</a><h1 class="h2">موسم ' + esc(s2.name) + '</h1>' +
       '<p class="count">' + esc(s2.desc) + ' · ' + list.length + ' فتوى</p>' +
       (list.length ? '<div class="grid2">' + list.map(miniCard).join('') + '</div>' : '<div class="empty"><div class="big">📅</div><h3>مفيش فتاوى في الموسم ده لسه</h3></div>');
+  }
+
+  function atiyaShell() {
+    return '<a class="back" href="#/">‹ الرئيسية</a>' +
+      '<h1 class="h2">مقتطفات من فتاوى الشيخ عطية صقر</h1>' +
+      '<p class="count">توفي سنة ٢٠٠٦م — وكان رئيسًا للجنة الفتوى بالأزهر</p>' +
+      '<p class="small">مقتطف قصير من كلامه، والنص الكامل على المصدر. المقتطفات من أول المجلد الأول (باب الطهارة) المتاح على «جامع الكتب الإسلامية».</p>' +
+      '<div id="atiyaList"><div class="empty"><div class="big">⏳</div><h3>بنجهّز المقتطفات…</h3></div></div>';
+  }
+
+  async function fillAtiya() {
+    var box = document.getElementById('atiyaList');
+    if (!box) return;
+    try {
+      var j = await DF.loadAtiya();
+      box.innerHTML = j.items.map(function (x) {
+        var ref = '«' + j.book + '»، ج' + (j.vol || 1) + ' ص' + x.p;
+        return '<article class="card atiya">' +
+          '<h3 class="at-q">' + esc(x.t) + '</h3>' +
+          '<p class="at-ex">' + esc(x.ex) + '</p>' +
+          '<div class="at-src"><b>' + esc(j.author) + '</b> — ' + esc(ref) +
+          '<a href="' + esc(j.base + x.p) + '" target="_blank" rel="noopener">الصفحة على ' + esc(j.src) + ' ↗</a></div>' +
+          '</article>';
+      }).join('') +
+        '<p class="small">دي مقتطفات قصيرة للاستشهاد، مش بديل عن قراءة الفتوى كاملة من المصدر.</p>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty"><div class="big">⚠️</div><h3>مش قادر أحمّل المقتطفات</h3><p class="small">اتأكد من الاتصال بالإنترنت وجرّب تاني.</p></div>';
+    }
   }
 
   function categoryPage(name) {
@@ -322,11 +351,12 @@
       case 'settings': return settingsPage();
       case 'admin': return adminPage();
       case 'season': return seasonPage();
+      case 'atiya': return atiyaShell();
       default: return home();
     }
   }
 
-  function render() { view.innerHTML = route(); bind(); }
+  function render() { view.innerHTML = route(); bind(); if (location.hash.indexOf('#/atiya') === 0) fillAtiya(); }
 
   function bind() {
     var f = document.getElementById('homeSearch');

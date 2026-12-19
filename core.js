@@ -195,6 +195,13 @@
   };
   App.searchTexts = function (q, limit) { return S.search(App.texts, q, { limit: limit || 40 }); };
 
+  App.ATIYA = null;
+  App.loadAtiya = async function () {
+    if (App.ATIYA) return App.ATIYA;
+    App.ATIYA = await fetchGz('data/atiya.json.gz');
+    return App.ATIYA;
+  };
+
   App.season = function () {
     var m = 0;
     try {

@@ -197,3 +197,11 @@ html,body{overflow-x:hidden}
 .row-res:last-child{border-bottom:0}
 .row-res b{color:var(--green);text-align:left}
 .calc-btn{margin:0}
+
+/* مقتطفات عطية صقر */
+.atiya-btn{background:#f3eee0;color:#6b5313;border:1px solid #e2d8bf}
+.card.atiya{margin:0 0 12px}
+.at-q{font-size:1.02rem;line-height:1.6;margin:0 0 8px;color:var(--ink)}
+.at-ex{margin:0 0 10px;line-height:1.9;color:#33403a;font-size:.98rem}
+.at-src{font-size:.82rem;color:#6b7a72;line-height:1.7;border-top:1px dashed var(--line);padding-top:8px}
+.at-src a{color:var(--green);text-decoration:none;font-weight:700;margin-right:6px}
